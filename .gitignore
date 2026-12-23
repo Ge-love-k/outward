@@ -1,0 +1,57 @@
+# Unity generated folders
+[Oo]utward/[Ll]ibrary/
+[Oo]utward/[Tt]emp/
+[Oo]utward/[Oo]bj/
+[Oo]utward/[Bb]uild/
+[Oo]utward/[Bb]uilds/
+[Oo]utward/[Ll]ogs/
+[Oo]utward/[Uu]ser[Ss]ettings/
+[Oo]utward/[Mm]emoryCaptures/
+[Oo]utward/[Rr]ecordings/
+[Oo]utward/.vs/
+[Oo]utward/.vscode/
+[Oo]utward/.idea/
+[Oo]utward/.utmp/
+
+# Generic Unity caches anywhere
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/.vs/
+
+# IDE / generated project files
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.vsconfig
+
+# Unity crash reports & packaging
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini

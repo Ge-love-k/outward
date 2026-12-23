@@ -1,0 +1,54 @@
+#pragma kernel Simulate
+
+#include "../Includes/RetroPSXNoise.hlsl"
+
+#define RETRO_FOG_THREADS 4
+#define RETRO_FOG_BANK_STRETCH 2.5
+#define RETRO_FOG_BANK_GAIN 3.0
+#define RETRO_FOG_WARP_SCALE 0.45
+#define RETRO_FOG_WARP_SPEED 0.06
+#define RETRO_FOG_WAVE_SCALE 0.5
+#define RETRO_FOG_WAVE_METERS 1.5
+
+RWTexture3D<float> _RetroFogCurrent;
+
+float4 _RetroFogGridOrigin;
+float4 _RetroFogGridSize;
+float4 _RetroFogWind;
+float4 _RetroFogNoise;
+float4 _RetroFogShape;
+
+float3 Warp(float3 p, float time)
+{
+    float3 q = p * RETRO_FOG_WARP_SCALE + time * RETRO_FOG_WARP_SPEED;
+    return float3(
+        RetroPSX_ValueNoise3(q),
+        RetroPSX_ValueNoise3(q + 31.7),
+        RetroPSX_ValueNoise3(q + 67.3)) * 2.0 - 1.0;
+}
+
+float FogDensity(float3 positionWS)
+{
+    float time = _RetroFogWind.w;
+    float scale = _RetroFogNoise.x;
+    float strength = _RetroFogNoise.y;
+    float3 drifted = (positionWS - _RetroFogWind.xyz * time) * scale;
+
+    float swell = RetroPSX_Fbm3(float3(drifted.x * RETRO_FOG_WAVE_SCALE, time * RETRO_FOG_WARP_SPEED, drifted.z * RETRO_FOG_WAVE_SCALE));
+    float baseHeight = _RetroFogShape.x + (swell - 0.5) * 2.0 * RETRO_FOG_WAVE_METERS * strength;
+    float height = exp(-_RetroFogShape.y * max(positionWS.y - baseHeight, 0.0));
+
+    float3 banks = float3(drifted.x, drifted.y * RETRO_FOG_BANK_STRETCH, drifted.z) + Warp(drifted, time) * _RetroFogNoise.z;
+    float bank = RetroPSX_Fbm3(banks);
+    return height * max(0.0, 1.0 + (bank - 0.5) * RETRO_FOG_BANK_GAIN * strength);
+}
+
+[numthreads(RETRO_FOG_THREADS, RETRO_FOG_THREADS, RETRO_FOG_THREADS)]
+void Simulate(uint3 id : SV_DispatchThreadID)
+{
+    uint3 dimensions = (uint3)_RetroFogGridSize.xyz;
+    if (any(id >= dimensions))
+        return;
+    float3 positionWS = _RetroFogGridOrigin.xyz + ((float3)id + 0.5) * _RetroFogGridOrigin.w;
+    _RetroFogCurrent[id] = FogDensity(positionWS);
+}
