@@ -45,7 +45,6 @@ public class VisitorTableWindow : EditorWindow
             var v = visitors[i];
             if (v == null) continue;
 
-            // Лёгкая подсветка строк для звонков и финала
             Color prevBg = GUI.backgroundColor;
             if (v.isPhoneCall) GUI.backgroundColor = new Color(0.75f, 0.85f, 1f);
             else if (v.isFinalVisitor) GUI.backgroundColor = new Color(1f, 0.78f, 0.78f);
@@ -53,7 +52,6 @@ public class VisitorTableWindow : EditorWindow
             EditorGUILayout.BeginHorizontal("box");
             GUI.backgroundColor = prevBg;
 
-            // Клик по имени выделяет .asset в окне Project
             if (GUILayout.Button(v.name, EditorStyles.miniButton, GUILayout.Width(125)))
             {
                 EditorGUIUtility.PingObject(v);

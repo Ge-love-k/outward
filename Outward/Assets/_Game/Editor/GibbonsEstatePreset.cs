@@ -68,14 +68,12 @@ namespace Outward.Editor
             profile.Enabled = true;
             profile.SceneViewPreview = RetroSceneViewMode.WorldEffects;
 
-            // Raster: VHS/camcorder resolution (360p) or chunkier PSX+VHS hybrid (240p)
             RetroRasterProfile raster = profile.Raster;
             raster.Mode = RetroRasterMode.InternalHeight;
             raster.InternalHeight = psxHybrid ? 240 : 360;
             raster.Presentation = RetroPresentationMode.Stretch;
             raster.LetterboxColor = Color.black;
 
-            // Geometry: clean for found-footage VHS, mild wobble/warp for PSX+VHS hybrid
             RetroGeometryProfile geometry = profile.Geometry;
             if (psxHybrid)
             {
@@ -98,7 +96,6 @@ namespace Outward.Editor
                 geometry.AffineStrength = 0f;
             }
 
-            // Color: compressed dark analog range with blue-noise (VHS) or PSX dither (hybrid)
             RetroColorProfile color = profile.Color;
             color.Mode = psxHybrid ? RetroColorMode.RGB555 : RetroColorMode.RGB666;
             color.CustomBits = new Vector3Int(5, 5, 5);
@@ -110,7 +107,6 @@ namespace Outward.Editor
             color.PosterizeMode = RetroPosterizeMode.Off;
             color.PaletteEnabled = false;
 
-            // Lighting: moody dim ambient for unlit corners
             RetroLightingProfile lighting = profile.Lighting;
             lighting.DefaultMode = RetroLightingMode.VertexLit;
             lighting.AmbientColor = new Color(0.09f, 0.095f, 0.105f, 1f);
@@ -118,7 +114,6 @@ namespace Outward.Editor
             lighting.AdditionalLightLimit = 4;
             lighting.VertexLightExaggeration = 1f;
 
-            // Fog: murky whole-frame 3D distance fog swallowing corridors/yard
             RetroFogProfile fog = profile.Fog;
             fog.Mode = RetroFogMode.DistanceColor;
             fog.Color = new Color(0.055f, 0.06f, 0.065f, 1f);
@@ -140,7 +135,6 @@ namespace Outward.Editor
             fog.DensityBands = 0;
             fog.CellSize = 1f;
 
-            // Volumetrics: soft flashlight beams & hazy indoor air with light shadows
             RetroVolumetricProfile volumetrics = profile.Volumetrics;
             volumetrics.Enabled = true;
             volumetrics.Quality = RetroVolumetricQuality.Medium;
@@ -162,7 +156,6 @@ namespace Outward.Editor
             volumetrics.SunShafts = 0f;
             volumetrics.MaximumLocalLights = 8;
 
-            // Display: VHS / found-footage analog degradation (bleed, noise, interlacing, bloom, vignette)
             RetroDisplayProfile display = profile.Display;
             display.Enabled = true;
             display.Scanlines = psxHybrid ? 0.22f : 0.10f;
@@ -179,10 +172,8 @@ namespace Outward.Editor
             display.Interlacing = true;
             display.PixelBloom = 0.18f;
 
-            // Debug: off
             profile.Debug.Mode = RetroDebugMode.None;
 
-            // Texture import policy (read-only properties, set via SerializedObject)
             if (profile.Texture != null)
             {
                 var texSerialized = new SerializedObject(profile.Texture);
@@ -203,7 +194,6 @@ namespace Outward.Editor
             EditorUtility.SetDirty(profile.Display);
             EditorUtility.SetDirty(profile.Debug);
 
-            // Prevent double fog with Unity built-in fog
             if (RenderSettings.fog)
             {
                 RenderSettings.fog = false;

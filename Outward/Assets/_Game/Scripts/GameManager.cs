@@ -107,7 +107,7 @@ public class GameManager : MonoBehaviour
         currentDialogue = currentVisitor.dialogueLine;
         ClearDialogue();
         ApplyCarAppearance(currentVisitor);
-        car.StartArrival();
+        car.StartArrival(currentVisitor.fromOppositeSide);
     }
 
     void HandleCarArrived()
@@ -116,7 +116,7 @@ public class GameManager : MonoBehaviour
         {
             if (currentVisitor != null)
                 driver.SetModel(currentVisitor.driverModelIndex);
-            driver.StartApproach();
+            driver.StartApproach(currentVisitor != null && currentVisitor.fromOppositeSide);
         }
         else
         {

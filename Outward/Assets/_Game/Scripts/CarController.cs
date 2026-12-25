@@ -7,6 +7,9 @@ public class CarController : MonoBehaviour
     public Transform stopPoint;
     public Transform exitPoint;
     public Transform returnPoint;
+    public Transform oppositeSpawnPoint;
+    public Transform oppositeStopPoint;
+    public Transform oppositeExitPoint;
     public float speed = 6f;
 
     public AudioSource engineAudio;
@@ -21,10 +24,50 @@ public class CarController : MonoBehaviour
     private State state = State.Idle;
     private State nextStateAfterStart;
     private float startTimer;
+    private Quaternion baseRotation;
+    private bool hasBaseRotation;
+    private Vector3 activeStopPosition;
+    private Vector3 activeExitPosition;
+    private Vector3 activeReturnPosition;
+
+    void Awake()
+    {
+        baseRotation = transform.rotation;
+        hasBaseRotation = true;
+    }
 
     public void StartArrival()
     {
-        transform.position = spawnPoint.position;
+        StartArrival(false);
+    }
+
+    public void StartArrival(bool fromOppositeSide)
+    {
+        if (!hasBaseRotation)
+        {
+            baseRotation = transform.rotation;
+            hasBaseRotation = true;
+        }
+
+        Vector3 startPos;
+        if (fromOppositeSide)
+        {
+            startPos = oppositeSpawnPoint != null ? oppositeSpawnPoint.position : exitPoint.position;
+            activeStopPosition = oppositeStopPoint != null ? oppositeStopPoint.position : stopPoint.position;
+            activeExitPosition = oppositeExitPoint != null ? oppositeExitPoint.position : spawnPoint.position;
+            activeReturnPosition = startPos;
+            transform.rotation = baseRotation * Quaternion.Euler(0f, 180f, 0f);
+        }
+        else
+        {
+            startPos = spawnPoint.position;
+            activeStopPosition = stopPoint.position;
+            activeExitPosition = exitPoint.position;
+            activeReturnPosition = returnPoint != null ? returnPoint.position : spawnPoint.position;
+            transform.rotation = baseRotation;
+        }
+
+        transform.position = startPos;
         gameObject.SetActive(true);
         state = State.MovingToStop;
         if (engineAudio) engineAudio.Play();
@@ -62,7 +105,7 @@ public class CarController : MonoBehaviour
     {
         if (state == State.MovingToStop)
         {
-            MoveTowards(stopPoint.position, () =>
+            MoveTowards(activeStopPosition, () =>
             {
                 state = State.Waiting;
                 if (turnOffOnStop && engineAudio) engineAudio.Stop();
@@ -80,7 +123,7 @@ public class CarController : MonoBehaviour
         }
         else if (state == State.Exiting)
         {
-            MoveTowards(exitPoint.position, () =>
+            MoveTowards(activeExitPosition, () =>
             {
                 state = State.Idle;
                 if (engineAudio) engineAudio.Stop();
@@ -90,8 +133,7 @@ public class CarController : MonoBehaviour
         }
         else if (state == State.Reversing)
         {
-            Vector3 backTarget = returnPoint != null ? returnPoint.position : spawnPoint.position;
-            MoveTowards(backTarget, () =>
+            MoveTowards(activeReturnPosition, () =>
             {
                 state = State.Idle;
                 if (engineAudio) engineAudio.Stop();

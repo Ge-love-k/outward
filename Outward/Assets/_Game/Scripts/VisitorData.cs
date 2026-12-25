@@ -30,6 +30,7 @@ public class VisitorData : ScriptableObject
     [Range(0, 2)] public int carModelIndex = 0;
     public Color carColor = Color.white;
     public int driverModelIndex = 0;
+    public bool fromOppositeSide = false;
 
     public string FormatPassText(int valueColumnPercent = 45)
     {

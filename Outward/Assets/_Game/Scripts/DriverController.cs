@@ -5,6 +5,7 @@ using UnityEngine.AI;
 public class DriverController : MonoBehaviour
 {
     public Transform spawnPoint;
+    public Transform oppositeSpawnPoint;
     public Transform windowPoint;
     public Transform lookTarget;
     public float moveSpeed = 2.2f;
@@ -37,6 +38,7 @@ public class DriverController : MonoBehaviour
     }
 
     private State state = State.Hidden;
+    private Transform activeSpawnPoint;
 
     void Awake()
     {
@@ -92,7 +94,13 @@ public class DriverController : MonoBehaviour
 
     public void StartApproach()
     {
-        if (spawnPoint == null || windowPoint == null) return;
+        StartApproach(false);
+    }
+
+    public void StartApproach(bool fromOppositeSide)
+    {
+        activeSpawnPoint = (fromOppositeSide && oppositeSpawnPoint != null) ? oppositeSpawnPoint : spawnPoint;
+        if (activeSpawnPoint == null || windowPoint == null) return;
 
         gameObject.SetActive(true);
 
@@ -101,13 +109,13 @@ public class DriverController : MonoBehaviour
             agent.speed = moveSpeed;
             agent.stoppingDistance = stopDistance;
             agent.updateRotation = true;
-            agent.Warp(spawnPoint.position);
+            agent.Warp(activeSpawnPoint.position);
             agent.isStopped = false;
             agent.SetDestination(windowPoint.position);
         }
         else
         {
-            transform.position = spawnPoint.position;
+            transform.position = activeSpawnPoint.position;
         }
 
         if (animator != null)
@@ -118,13 +126,14 @@ public class DriverController : MonoBehaviour
 
     public void StartReturn()
     {
-        if (spawnPoint == null) return;
+        Transform target = activeSpawnPoint != null ? activeSpawnPoint : spawnPoint;
+        if (target == null) return;
 
         if (agent != null)
         {
             agent.updateRotation = true;
             agent.isStopped = false;
-            agent.SetDestination(spawnPoint.position);
+            agent.SetDestination(target.position);
         }
 
         if (animator != null)
