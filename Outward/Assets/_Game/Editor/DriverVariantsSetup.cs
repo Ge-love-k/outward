@@ -38,7 +38,7 @@ public static class DriverVariantsSetup
         new VariantSpec("11_Mikhailov (Char_11)", "Male/Character_11.fbx", "11_Mikhailov.asset"),
         new VariantSpec("12_Belov (Char_05)", "Male/Character_05.fbx", "12_Belov.asset"),
         new VariantSpec("13_Kovalev (Char_29)", "Male/Character_29.fbx", "13_Kovalev.asset"),
-        new VariantSpec("15_Unknown (Killer)", "Killers/Character_Killer.fbx", "15_Unknown.asset"),
+        new VariantSpec("15_Unknown (Char_32)", "Male/Character_32.fbx", "15_Unknown.asset"),
     };
 
     [MenuItem("Outbound/Setup Driver Variants")]
