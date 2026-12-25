@@ -1,13 +1,62 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Visitor_", menuName = "Outbound04/Visitor")]
+[CreateAssetMenu(menuName = "Outbound/Visitor Data")]
 public class VisitorData : ScriptableObject
 {
-    public string visitorName = "Иванов А.";
-    public string carPlate = "А 402 КТ";
-    public string passNumber = "04-118";
-    public string destination = "Лесопилка №2";
-    [TextArea(2, 4)] public string dialogue = "Добрый вечер, еду со смены.";
-    public Color carColor = new Color(0.35f, 0.1f, 0.1f);
-    public bool shouldAllow = true;
+    public string driverName;
+    public string plateNumber;
+    public string passNumber;
+    public string passIssueDate;
+    public string passExpiryDate;
+    public string destination;
+    public string cargoInfo;
+    public bool hasSpecialPermit;
+    public string specialPermitLabel;
+    public string arrivalTime;
+
+    [TextArea(2, 4)]
+    public string dialogueLine;
+    [TextArea(1, 3)]
+    public string denyReaction;
+    public AudioClip voiceClip;
+
+    public bool shouldAllow;
+    [TextArea(1, 2)]
+    public string violationReason;
+
+    public bool isPhoneCall;
+    public AudioClip phoneCallClip;
+    public bool isFinalVisitor;
+    [Range(0, 2)] public int carModelIndex = 0;
+    public Color carColor = Color.white;
+
+    public string FormatPassText(int valueColumnPercent = 45)
+    {
+        const string labelColor = "#52473A"; 
+        const string valueColor = "#241E18"; 
+        const string permitColor = "#243828";
+
+        string col = $"<pos={valueColumnPercent}%>";
+
+        string Line(string label, string value, string customColor = null)
+        {
+            string c = customColor ?? valueColor;
+            return $"<color={labelColor}>{label}:</color>{col}<color={c}>{value}</color>\n";
+        }
+
+        string permit = hasSpecialPermit
+            ? (string.IsNullOrEmpty(specialPermitLabel) ? "ДА" : specialPermitLabel)
+            : "НЕТ";
+
+        return
+            Line("ФИО", driverName) +
+            Line("ГОС. НОМЕР", plateNumber) +
+            Line("ПРОПУСК №", passNumber) +
+            Line("ЦЕЛЬ", destination) +
+            Line("ДАТА ВЫДАЧИ", passIssueDate) +
+            Line("СРОК", $"ДО {passExpiryDate}") +
+            Line("ГРУЗ", cargoInfo) +
+            Line("СПЕЦДОПУСК", permit, hasSpecialPermit ? permitColor : valueColor) +
+            Line("ВРЕМЯ", arrivalTime);
+    }
 }

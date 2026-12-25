@@ -15,7 +15,7 @@ MonoBehaviour:
   mode: 2
   preset: 2
   customResolution: {x: 320, y: 240}
-  internalHeight: 240
+  internalHeight: 360
   scaleFactor: 0.5
   presentation: 0
   letterboxColor: {r: 0, g: 0, b: 0, a: 1}
@@ -32,21 +32,21 @@ MonoBehaviour:
   m_Name: Fog
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroFogProfile
   mode: 1
-  color: {r: 0.42, g: 0.43, b: 0.46, a: 1}
+  color: {r: 0.055, g: 0.06, b: 0.065, a: 1}
   strength: 1
-  applyToWholeFrame: 0
-  nearDistance: 12
-  farDistance: 42
+  applyToWholeFrame: 1
+  nearDistance: 4
+  farDistance: 28
   steps: 0
-  density: 0.05
+  density: 0.095
   baseHeight: 0
-  heightFalloff: 0.15
+  heightFalloff: 0.12
   skyCoverage: 1
-  lightResponse: 0.5
+  lightResponse: 0.65
   windDirection: {x: 1, y: 0, z: 0.35}
-  windSpeed: 0.8
-  turbulence: 0.6
-  noiseScale: 0.08
+  windSpeed: 0.45
+  turbulence: 0.65
+  noiseScale: 0.09
   noiseStrength: 0.55
   densityBands: 0
   cellSize: 1
@@ -76,7 +76,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03f3ec443f72764479ea03707c76398d, type: 3}
   m_Name: UI
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroUIProfile
-  worldSpaceDefault: 0
+  worldSpaceDefault: 1
   nativeWorldSpaceLayer: -1
 --- !u!114 &-4091784697120589137
 MonoBehaviour:
@@ -90,13 +90,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19877aaf7ab7f60017377f91ae049ef2, type: 3}
   m_Name: Color
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroColorProfile
-  mode: 2
+  mode: 4
   customBits: {x: 5, y: 5, z: 5}
-  materialDither: 1
-  materialDitherStrength: 1
-  quantizeFinalImage: 0
-  finalImageDither: 0
-  finalImageDitherStrength: 0.5
+  materialDither: 0
+  materialDitherStrength: 0
+  quantizeFinalImage: 1
+  finalImageDither: 5
+  finalImageDitherStrength: 0.45
   customPattern: {fileID: 0}
   blueNoise: {fileID: 0}
   posterizeMode: 0
@@ -121,9 +121,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 872d59638a95472c4e8ddee103697cd2, type: 3}
   m_Name: Texture
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroTextureProfile
-  filterMode: 0
-  mipmaps: 0
-  maxSize: 256
+  filterMode: 1
+  mipmaps: 1
+  maxSize: 512
   wrapMode: 0
   compressed: 0
   alphaIsTransparency: 1
@@ -163,20 +163,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc01f046bfb31a3d3904b8bced4cdfa3, type: 3}
   m_Name: Display
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroDisplayProfile
-  enabled: 0
-  scanlines: 0.5
-  maskStrength: 0.3
-  maskMode: 2
-  curvature: 0.03
+  enabled: 1
+  scanlines: 0.1
+  maskStrength: 0
+  maskMode: 0
+  curvature: 0
   overscan: 0
-  vignette: 0.12
-  horizontalBleed: 0.15
-  chromaBleed: 0.06
-  chromaticMisalignment: 0.1
-  signalNoise: 0.015
+  vignette: 0.28
+  horizontalBleed: 0.55
+  chromaBleed: 0.45
+  chromaticMisalignment: 0.35
+  signalNoise: 0.033
   brightness: 1
-  interlacing: 0
-  pixelBloom: 0.05
+  interlacing: 1
+  pixelBloom: 0.18
 --- !u!114 &2835002976839012755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189,23 +189,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3da62b42c3d768277c6c00500e1a626d, type: 3}
   m_Name: Volumetrics
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroVolumetricProfile
-  enabled: 0
+  enabled: 1
   quality: 1
   resolutionDivisor: 2
   raySteps: 28
   pixelated: 0
   rayDither: 0.35
-  maxDistance: 40
-  density: 0.045
+  maxDistance: 32
+  density: 0.055
   baseHeight: 0
-  heightFalloff: 0.35
+  heightFalloff: 0.25
   extinction: 1
   scattering: 1
-  anisotropy: 0.15
-  ambient: {r: 0.08, g: 0.09, b: 0.12, a: 1}
-  ambientInShadow: 1
-  nearFade: 0
-  directionalContribution: 0.75
+  anisotropy: 0.28
+  ambient: {r: 0.03, g: 0.035, b: 0.042, a: 1}
+  ambientInShadow: 0.35
+  nearFade: 0.2
+  directionalContribution: 0.5
   stylizedDirectional: 0
   directionalTint: {r: 1, g: 1, b: 1, a: 1}
   directionalContrast: 1
@@ -228,13 +228,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 816714ca622a41ff4ef4f64461ff8b19, type: 3}
   m_Name: Geometry
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroGeometryProfile
-  precisionMode: 1
-  snapStrength: 1
+  precisionMode: 0
+  snapStrength: 0
   precisionScale: 1
   distanceInfluence: 0
   nearCameraFade: 0.2
-  affineMode: 1
-  affineStrength: 1
+  affineMode: 0
+  affineStrength: 0
 --- !u!114 &8346408486275719311
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -248,7 +248,7 @@ MonoBehaviour:
   m_Name: Lighting
   m_EditorClassIdentifier: RetroPSX.Runtime::RetroPSX.RetroLightingProfile
   defaultMode: 1
-  ambientColor: {r: 0.22, g: 0.22, b: 0.24, a: 1}
+  ambientColor: {r: 0.09, g: 0.095, b: 0.105, a: 1}
   intensity: 1
-  additionalLightLimit: 3
+  additionalLightLimit: 4
   vertexLightExaggeration: 1

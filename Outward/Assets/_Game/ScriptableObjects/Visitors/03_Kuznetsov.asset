@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5595d6d73447b464c843c775c1b0f93f, type: 3}
+  m_Name: 03_Kuznetsov
+  m_EditorClassIdentifier: Assembly-CSharp::VisitorData
+  driverName: "\u041A\u0443\u0437\u043D\u0435\u0446\u043E\u0432 \u041F. \u0421."
+  plateNumber: "\u041A 311 \u041E\u0422"
+  passNumber: 04-115
+  passIssueDate: 18.12.1998
+  passExpiryDate: 31.12.1998
+  destination: "\u0421\u043A\u043B\u0430\u0434 \u0413\u0421\u041C"
+  cargoInfo: "\u041F\u0443\u0441\u0442\u0430\u044F \u0442\u0430\u0440\u0430 (\u0431\u043E\u0447\u043A\u0438)"
+  hasSpecialPermit: 0
+  specialPermitLabel: 
+  arrivalTime: 20:05
+  dialogueLine: "\u041F\u0440\u0438\u0432\u0435\u0442, \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u0438\u043A. \u0411\u043E\u0447\u043A\u0438 \u043F\u0443\u0441\u0442\u044B\u0435 \u0432\u0435\u0437\u0443 \u043D\u0430 \u0441\u043A\u043B\u0430\u0434 \u0413\u0421\u041C \u043F\u043E\u0434 \u0437\u0430\u043F\u0440\u0430\u0432\u043A\u0443. \u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B \u0432\u043E\u0442."
+  denyReaction: 
+  voiceClip: {fileID: 0}
+  shouldAllow: 1
+  violationReason: 
+  isPhoneCall: 0
+  phoneCallClip: {fileID: 0}
+  isFinalVisitor: 0
+  carModelIndex: 0
+  carColor: {r: 0.18431373, g: 0.21960784, b: 0.19607843, a: 1}

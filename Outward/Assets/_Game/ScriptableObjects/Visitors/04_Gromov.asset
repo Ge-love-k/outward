@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5595d6d73447b464c843c775c1b0f93f, type: 3}
+  m_Name: 04_Gromov
+  m_EditorClassIdentifier: Assembly-CSharp::VisitorData
+  driverName: "\u0413\u0440\u043E\u043C\u043E\u0432 \u0414. \u0412."
+  plateNumber: "\u041C 774 \u041E\u0415"
+  passNumber: 04-108
+  passIssueDate: 15.12.1998
+  passExpiryDate: 28.12.1998
+  destination: "\u041B\u0435\u0441\u043E\u043F\u0438\u043B\u043A\u0430 \u21162"
+  cargoInfo: "\u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B"
+  hasSpecialPermit: 0
+  specialPermitLabel: 
+  arrivalTime: 20:20
+  dialogueLine: "\u0412\u0435\u0447\u0435\u0440 \u0434\u043E\u0431\u0440\u044B\u0439. \u042F \u0410\u0440\u0442\u0451\u043C, \u043E\u0442 \u0431\u0440\u0430\u0442\u0430 \u043C\u0430\u0448\u0438\u043D\u0443 \u043F\u0435\u0440\u0435\u0433\u043E\u043D\u044F\u044E \u0441 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0430\u043C\u0438. \u041E\u043D \u0437\u0430\u0431\u043E\u043B\u0435\u043B, \u0441\u0430\u043C \u043D\u0435 \u0441\u043C\u043E\u0433."
+  denyReaction: "\u0414\u0430 \u043B\u0430\u0434\u043D\u043E \u0442\u0435\u0431\u0435, \u0431\u0440\u0430\u0442 \u0440\u043E\u0434\u043D\u043E\u0439 \u0436\u0435! \u041D\u0443 \u043A\u0430\u043A\u0430\u044F \u0440\u0430\u0437\u043D\u0438\u0446\u0430-\u0442\u043E... \u042D\u0445, \u0431\u044E\u0440\u043E\u043A\u0440\u0430\u0442\u044B."
+  voiceClip: {fileID: 0}
+  shouldAllow: 0
+  violationReason: "\u0427\u0443\u0436\u043E\u0439 \u043F\u0440\u043E\u043F\u0443\u0441\u043A (\u0432 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u0435 \u0413\u0440\u043E\u043C\u043E\u0432 \u0414. \u0412., \u0437\u0430 \u0440\u0443\u043B\u0451\u043C \u0410\u0440\u0442\u0451\u043C)."
+  isPhoneCall: 0
+  phoneCallClip: {fileID: 0}
+  isFinalVisitor: 0
+  carModelIndex: 0
+  carColor: {r: 0.25882354, g: 0.20784314, b: 0.17254902, a: 1}

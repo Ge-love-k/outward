@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class BarrierController : MonoBehaviour
 {
+    public enum Axis { X, Y, Z }
+
+    public Axis openAxis = Axis.Z;
     public float closedAngle = 0f;
     public float openAngle = 80f;
     public float speed = 3f;
@@ -15,9 +18,16 @@ public class BarrierController : MonoBehaviour
 
     void Start()
     {
-        Vector3 e = transform.localEulerAngles;
-        closedRot = Quaternion.Euler(e.x, e.y, closedAngle);
-        openRot = Quaternion.Euler(e.x, e.y, openAngle);
+        Vector3 axisVector = openAxis switch
+        {
+            Axis.X => Vector3.right,
+            Axis.Y => Vector3.up,
+            _ => Vector3.forward
+        };
+
+        Quaternion baseRot = transform.localRotation;
+        closedRot = baseRot * Quaternion.AngleAxis(closedAngle, axisVector);
+        openRot = baseRot * Quaternion.AngleAxis(openAngle, axisVector);
     }
 
     void Update()
