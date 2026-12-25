@@ -113,9 +113,15 @@ public class GameManager : MonoBehaviour
     void HandleCarArrived()
     {
         if (driver != null)
+        {
+            if (currentVisitor != null)
+                driver.SetModel(currentVisitor.driverModelIndex);
             driver.StartApproach();
+        }
         else
+        {
             HandleDriverArrived();
+        }
     }
 
     void HandleDriverArrived()

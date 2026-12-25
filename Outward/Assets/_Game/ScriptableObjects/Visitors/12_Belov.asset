@@ -32,3 +32,4 @@ MonoBehaviour:
   isFinalVisitor: 0
   carModelIndex: 2
   carColor: {r: 0.4392157, g: 0.5019608, b: 0.47058824, a: 1}
+  driverModelIndex: 10

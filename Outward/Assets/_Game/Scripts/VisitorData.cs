@@ -29,6 +29,7 @@ public class VisitorData : ScriptableObject
     public bool isFinalVisitor;
     [Range(0, 2)] public int carModelIndex = 0;
     public Color carColor = Color.white;
+    public int driverModelIndex = 0;
 
     public string FormatPassText(int valueColumnPercent = 45)
     {
