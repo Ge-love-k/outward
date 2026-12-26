@@ -13,6 +13,17 @@ public class GameManager : MonoBehaviour
     private MaterialPropertyBlock carColorBlock;
     public AudioSource voiceAudioSource;
     public AudioSource phoneAudioSource;
+    public AudioSource sfxAudioSource;
+
+    [Header("Звуки интерфейса и диалогов")]
+    public AudioClip defaultVoiceBlipClip;
+    public float typewriterCharsPerSecond = 28f;
+    public int blipEveryNChars = 2;
+    public float blipVolume = 0.6f;
+    public float blipPitchVariance = 0.06f;
+    public AudioClip paperOpenClip;
+    public AudioClip paperCloseClip;
+    public float paperVolume = 0.8f;
 
     [Header("Посетители")]
     public VisitorData[] visitors;
@@ -50,6 +61,7 @@ public class GameManager : MonoBehaviour
     private VisitorData currentVisitor;
     private VisitorData lastResolvedVisitor;
     private Coroutine postExitCoroutine;
+    private Coroutine typewriterCoroutine;
     [System.Serializable]
     public class CarVariant
     {
@@ -133,10 +145,14 @@ public class GameManager : MonoBehaviour
     void HandleDriverArrived()
     {
         waitingForDecision = true;
-        ShowDialogue(currentDialogue);
+        bool hasFullVoice = currentVisitor != null && currentVisitor.voiceClip != null;
+        ShowDialogue(currentDialogue, dialogueDuration, !hasFullVoice, currentVisitor);
 
-        if (voiceAudioSource != null && currentVisitor != null && currentVisitor.voiceClip != null)
+        if (voiceAudioSource != null && hasFullVoice)
+        {
+            voiceAudioSource.pitch = 1f;
             voiceAudioSource.PlayOneShot(currentVisitor.voiceClip);
+        }
     }
 
     void HandleDriverReturned()
@@ -171,7 +187,7 @@ public class GameManager : MonoBehaviour
             }
 
             yield return new WaitForSeconds(penaltyCallDelay);
-            string penaltyText = $"КПП-04, штаб. Зафиксировано нарушение: {lastViolationReason} Выговор {wrongDecisions}/{maxWrongDecisions}.";
+            string penaltyText = $"Э, хорош косячить. {lastViolationReason} Ошибок: {wrongDecisions}/{maxWrongDecisions}.";
             float penaltyWait = PlayPhoneCall(penaltyText, penaltyPhoneClip, penaltyCallDuration);
             yield return new WaitForSeconds(penaltyWait);
         }
@@ -200,7 +216,7 @@ public class GameManager : MonoBehaviour
             ? Mathf.Max(defaultDuration, clip.length + 1f)
             : defaultDuration;
 
-        ShowDialogue(line, waitTime);
+        ShowDialogue(line, waitTime, false, null);
 
         if (phoneAudioSource != null && clip != null)
             phoneAudioSource.PlayOneShot(clip);
@@ -210,44 +226,162 @@ public class GameManager : MonoBehaviour
 
     public void ShowDialogue(string text)
     {
-        ShowDialogue(text, dialogueDuration);
+        ShowDialogue(text, dialogueDuration, false, null);
     }
 
     public void ShowDialogue(string text, float duration)
     {
+        ShowDialogue(text, duration, false, null);
+    }
+
+    public void ShowDialogue(string text, float duration, bool useTypewriter, VisitorData speaker)
+    {
         if (dialogueText == null) return;
+
+        StopTypewriter();
         CancelInvoke(nameof(ClearDialogue));
+
+        if (string.IsNullOrEmpty(text))
+        {
+            dialogueText.text = "";
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+            return;
+        }
+
+        if (useTypewriter && typewriterCharsPerSecond > 0f)
+        {
+            typewriterCoroutine = StartCoroutine(TypewriterRoutine(text, duration, speaker));
+            return;
+        }
+
         dialogueText.text = text;
-        if (!string.IsNullOrEmpty(text) && duration > 0f)
+        dialogueText.maxVisibleCharacters = int.MaxValue;
+        if (duration > 0f)
             Invoke(nameof(ClearDialogue), duration);
+    }
+
+    IEnumerator TypewriterRoutine(string text, float holdDuration, VisitorData speaker)
+    {
+        dialogueText.text = text;
+        dialogueText.maxVisibleCharacters = 0;
+        dialogueText.ForceMeshUpdate();
+
+        int totalChars = dialogueText.textInfo.characterCount;
+        if (totalChars <= 0)
+            totalChars = text.Length;
+
+        float delay = 1f / Mathf.Max(1f, typewriterCharsPerSecond);
+        int visible = 0;
+        int blipCounter = 0;
+
+        AudioClip blipClip = (speaker != null && speaker.voiceBlipClip != null)
+            ? speaker.voiceBlipClip
+            : defaultVoiceBlipClip;
+        float basePitch = speaker != null ? speaker.voiceBlipPitch : 1f;
+
+        while (visible < totalChars)
+        {
+            visible++;
+            dialogueText.maxVisibleCharacters = visible;
+
+            char c = GetCharacterAt(text, visible - 1);
+            if (!char.IsWhiteSpace(c) && !char.IsPunctuation(c))
+            {
+                blipCounter++;
+                if (blipClip != null && voiceAudioSource != null && blipEveryNChars > 0 && blipCounter % blipEveryNChars == 1 % blipEveryNChars)
+                {
+                    voiceAudioSource.pitch = Mathf.Clamp(basePitch + Random.Range(-blipPitchVariance, blipPitchVariance), 0.25f, 3f);
+                    voiceAudioSource.PlayOneShot(blipClip, blipVolume);
+                }
+            }
+
+            yield return new WaitForSeconds(delay);
+        }
+
+        if (voiceAudioSource != null)
+            voiceAudioSource.pitch = 1f;
+
+        typewriterCoroutine = null;
+
+        if (holdDuration > 0f)
+            Invoke(nameof(ClearDialogue), holdDuration);
+    }
+
+    char GetCharacterAt(string text, int index)
+    {
+        if (dialogueText != null && dialogueText.textInfo != null && index >= 0 && index < dialogueText.textInfo.characterCount)
+            return dialogueText.textInfo.characterInfo[index].character;
+
+        if (index >= 0 && index < text.Length)
+            return text[index];
+
+        return ' ';
+    }
+
+    void StopTypewriter()
+    {
+        if (typewriterCoroutine != null)
+        {
+            StopCoroutine(typewriterCoroutine);
+            typewriterCoroutine = null;
+        }
+
+        if (voiceAudioSource != null)
+            voiceAudioSource.pitch = 1f;
     }
 
     public void ClearDialogue()
     {
+        StopTypewriter();
         CancelInvoke(nameof(ClearDialogue));
         if (dialogueText != null)
+        {
             dialogueText.text = "";
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+        }
+    }
+
+    void PlaySfx(AudioClip clip, float volume)
+    {
+        if (clip == null) return;
+
+        AudioSource src = sfxAudioSource != null ? sfxAudioSource : voiceAudioSource;
+        if (src == null) return;
+
+        if (src == voiceAudioSource)
+            src.pitch = 1f;
+
+        src.PlayOneShot(clip, volume);
     }
 
     public void OpenPass()
     {
         if (!waitingForDecision || passPanel == null) return;
+        bool wasOpen = passPanel.activeSelf;
         passPanel.SetActive(true);
         cameraLook.SetCursorLocked(false);
+        if (!wasOpen)
+            PlaySfx(paperOpenClip, paperVolume);
     }
 
     public void OpenRules()
     {
         if (rulesPanel == null) return;
+        bool wasOpen = rulesPanel.activeSelf;
         rulesPanel.SetActive(true);
         cameraLook.SetCursorLocked(false);
+        if (!wasOpen)
+            PlaySfx(paperOpenClip, paperVolume);
     }
 
     public void CloseAllPanels()
     {
+        bool anyOpen = (passPanel && passPanel.activeSelf) || (rulesPanel && rulesPanel.activeSelf);
         if (passPanel) passPanel.SetActive(false);
         if (rulesPanel) rulesPanel.SetActive(false);
         cameraLook.SetCursorLocked(true);
+        if (anyOpen)
+            PlaySfx(paperCloseClip, paperVolume);
     }
 
     public void AllowVisitor()
@@ -289,9 +423,14 @@ public class GameManager : MonoBehaviour
         CloseAllPanels();
 
         if (!string.IsNullOrEmpty(currentVisitor.denyReaction))
-            ShowDialogue(currentVisitor.denyReaction);
+        {
+            bool hasFullVoice = currentVisitor.voiceClip != null;
+            ShowDialogue(currentVisitor.denyReaction, dialogueDuration, !hasFullVoice, currentVisitor);
+        }
         else
+        {
             ClearDialogue();
+        }
 
         if (driver != null)
             driver.StartReturn();

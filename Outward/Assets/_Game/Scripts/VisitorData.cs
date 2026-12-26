@@ -19,6 +19,8 @@ public class VisitorData : ScriptableObject
     [TextArea(1, 3)]
     public string denyReaction;
     public AudioClip voiceClip;
+    public AudioClip voiceBlipClip;
+    public float voiceBlipPitch = 1f;
 
     public bool shouldAllow;
     [TextArea(1, 2)]
