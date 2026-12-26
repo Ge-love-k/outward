@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class GameManager : MonoBehaviour
@@ -30,6 +31,7 @@ public class GameManager : MonoBehaviour
     public VisitorData[] visitors;
     public float delayBetweenCars = 2f;
     public float phoneCallDuration = 6f;
+    public bool startAutomatically = true;
 
     [Header("Статистика смены")]
     public int correctDecisions;
@@ -53,6 +55,7 @@ public class GameManager : MonoBehaviour
     public float dialogueDuration = 4f;
 
     private int currentIndex = -1;
+    private bool shiftStarted = false;
     private bool waitingForDecision = false;
     private bool pendingAllow = false;
     private bool pendingPenalty = false;
@@ -90,7 +93,37 @@ public class GameManager : MonoBehaviour
             driver.onReturnedToCar += HandleDriverReturned;
         }
 
+        if (startAutomatically)
+            StartShift();
+    }
+
+    public void StartShift()
+    {
+        if (shiftStarted) return;
+        shiftStarted = true;
+        currentIndex = -1;
+        correctDecisions = 0;
+        wrongDecisions = 0;
+        pendingPenalty = false;
+        waitingForDecision = false;
+        lastResolvedVisitor = null;
+        ClearDialogue();
+        CloseAllPanels();
         Invoke(nameof(SpawnNextVisitor), 1.5f);
+    }
+
+    public void RestartShift()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     void Update()
@@ -133,6 +166,8 @@ public class GameManager : MonoBehaviour
 
     void HandleCarArrived()
     {
+        if (!shiftStarted) return;
+
         if (driver != null)
         {
             if (currentVisitor != null)
@@ -153,6 +188,8 @@ public class GameManager : MonoBehaviour
 
     void HandleDriverArrived()
     {
+        if (!shiftStarted) return;
+
         if (delayedDialogueCoroutine != null)
         {
             StopCoroutine(delayedDialogueCoroutine);
@@ -196,6 +233,8 @@ public class GameManager : MonoBehaviour
 
     void HandleDriverReturned()
     {
+        if (!shiftStarted) return;
+
         ClearDialogue();
 
         if (pendingAllow)
@@ -206,6 +245,8 @@ public class GameManager : MonoBehaviour
 
     void HandleCarExited()
     {
+        if (!shiftStarted) return;
+
         barrier.SetOpen(false);
         if (postExitCoroutine != null)
             StopCoroutine(postExitCoroutine);
@@ -598,14 +639,39 @@ public class GameManager : MonoBehaviour
         if (endDemoPanel) endDemoPanel.SetActive(true);
         cameraLook.SetCursorLocked(false);
     }
+    public void ApplyRandomCarAppearance()
+    {
+        if (carVariants == null || carVariants.Length == 0) return;
+
+        Color[] palette =
+        {
+            new Color(0.65f, 0.64f, 0.61f),
+            new Color(0.31f, 0.39f, 0.45f),
+            new Color(0.18f, 0.22f, 0.20f),
+            new Color(0.35f, 0.17f, 0.17f),
+            new Color(0.26f, 0.21f, 0.17f),
+            new Color(0.43f, 0.45f, 0.44f),
+            new Color(0.16f, 0.17f, 0.19f)
+        };
+
+        int modelIndex = Random.Range(0, carVariants.Length);
+        Color color = palette[Random.Range(0, palette.Length)];
+        ApplyCarAppearance(modelIndex, color);
+    }
+
     private void ApplyCarAppearance(VisitorData visitor)
+    {
+        ApplyCarAppearance(visitor.carModelIndex, visitor.carColor);
+    }
+
+    private void ApplyCarAppearance(int modelIndex, Color color)
     {
         if (carVariants == null || carVariants.Length == 0) return;
 
         if (carColorBlock == null)
             carColorBlock = new MaterialPropertyBlock();
 
-        int targetIndex = Mathf.Clamp(visitor.carModelIndex, 0, carVariants.Length - 1);
+        int targetIndex = Mathf.Clamp(modelIndex, 0, carVariants.Length - 1);
 
         for (int i = 0; i < carVariants.Length; i++)
         {
@@ -616,8 +682,8 @@ public class GameManager : MonoBehaviour
             if (isActive && carVariants[i].bodyRenderer != null)
             {
                 carColorBlock.Clear();
-                carColorBlock.SetColor("_BaseColor", visitor.carColor);
-                carColorBlock.SetColor("_Color", visitor.carColor);
+                carColorBlock.SetColor("_BaseColor", color);
+                carColorBlock.SetColor("_Color", color);
                 carVariants[i].bodyRenderer.SetPropertyBlock(carColorBlock, carVariants[i].bodyMaterialIndex);
             }
         }

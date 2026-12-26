@@ -83,6 +83,14 @@ public class CarController : MonoBehaviour
         BeginDeparture(State.Reversing);
     }
 
+    public void ResetToIdle()
+    {
+        state = State.Idle;
+        startTimer = 0f;
+        if (engineAudio) engineAudio.Stop();
+        gameObject.SetActive(false);
+    }
+
     void BeginDeparture(State targetState)
     {
         nextStateAfterStart = targetState;
