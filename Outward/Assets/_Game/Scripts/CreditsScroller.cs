@@ -12,6 +12,7 @@ public class CreditsScroller : MonoBehaviour
     public bool allowEscapeClose = true;
 
     public GameObject easterEggObject;
+    public GameObject easterEggRig;
     public Transform easterEggSpinTransform;
     public Vector3 easterEggSpinSpeed = new Vector3(0f, 90f, 0f);
     public float easterEggDuration = 0f;
@@ -41,6 +42,9 @@ public class CreditsScroller : MonoBehaviour
         if (easterEggObject != null)
             easterEggObject.SetActive(false);
 
+        if (easterEggRig != null)
+            easterEggRig.SetActive(false);
+
         if (content == null) return;
 
         if (!hasInitialPosition)
@@ -57,6 +61,9 @@ public class CreditsScroller : MonoBehaviour
     {
         if (easterEggObject != null)
             easterEggObject.SetActive(false);
+
+        if (easterEggRig != null)
+            easterEggRig.SetActive(false);
     }
 
     void Update()
@@ -100,6 +107,8 @@ public class CreditsScroller : MonoBehaviour
                 easterEggTimer = 0f;
                 if (hideContentDuringEasterEgg)
                     content.gameObject.SetActive(false);
+                if (easterEggRig != null)
+                    easterEggRig.SetActive(true);
                 easterEggObject.SetActive(true);
             }
             else if (loop)
@@ -123,6 +132,9 @@ public class CreditsScroller : MonoBehaviour
     {
         if (easterEggObject != null)
             easterEggObject.SetActive(false);
+
+        if (easterEggRig != null)
+            easterEggRig.SetActive(false);
 
         gameObject.SetActive(false);
         onClosed?.Invoke();

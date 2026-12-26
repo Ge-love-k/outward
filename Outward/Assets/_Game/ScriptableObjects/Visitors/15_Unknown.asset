@@ -16,9 +16,9 @@ MonoBehaviour:
   plateNumber: "\u2014 \u2014 \u2014 \u2014"
   passNumber: 04-000
   passIssueDate: 24.12.1998
-  passExpiryDate: "\u041D\u0410\u0412\u0421\u0415\u0413\u0414\u0410"
-  destination: "\u0411\u0443\u0434\u043A\u0430 \u21164"
-  cargoInfo: "\u0422\u042B"
+  passExpiryDate: "\u0411\u0415\u0421\u0421\u0420\u041E\u0427\u041D\u042B\u0419"
+  destination: "\u041A\u041F\u041F \u21164"
+  cargoInfo: "\u041B\u0438\u0447\u043D\u044B\u0435 \u0432\u0435\u0449\u0438 \u043E\u043F\u0435\u0440\u0430\u0442\u043E\u0440\u0430 (1 \u0435\u0434.)"
   hasSpecialPermit: 1
   specialPermitLabel: "\u2014"
   arrivalTime: 23:59
@@ -26,6 +26,13 @@ MonoBehaviour:
   allowReaction: "\u0412\u043E\u0442 \u0438 \u043C\u043E\u043B\u043E\u0434\u0435\u0446. \u0414\u0432\u0435\u0440\u044C \u043D\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0439."
   denyReaction: "\u042F \u043D\u0435 \u0441\u043F\u0440\u0430\u0448\u0438\u0432\u0430\u043B \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F."
   voiceClip: {fileID: 0}
+  voiceBlipClip: {fileID: 0}
+  voiceBlipPitch: 0.62
+  arrivalStingClip: {fileID: 8300000, guid: 95ad234af05f13c42b9c5de5c21f108a, type: 3}
+  arrivalStingVolume: 2
+  dialogueDelayAfterSting: 0.9
+  runOnApproach: 1
+  approachSpeedOverride: 5.5
   shouldAllow: 0
   violationReason: 
   isPhoneCall: 0
@@ -41,7 +48,3 @@ MonoBehaviour:
   allowCallClip: {fileID: 0}
   denyCallClip: {fileID: 0}
   postDecisionCallDuration: 8
-  voiceBlipPitch: 0.62
-  dialogueDelayAfterSting: 0.9
-  runOnApproach: 1
-  approachSpeedOverride: 5.5
