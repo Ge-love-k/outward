@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using TMPro;
 
@@ -21,11 +22,18 @@ public class GameManager : MonoBehaviour
     [Header("Статистика смены")]
     public int correctDecisions;
     public int wrongDecisions;
+    public int maxWrongDecisions = 3;
+    public float penaltyCallDelay = 1.5f;
+    public float penaltyCallDuration = 6f;
+    public float postDecisionCallDelay = 3f;
+    public AudioClip penaltyPhoneClip;
 
     [Header("UI панели")]
     public GameObject passPanel;
     public GameObject rulesPanel;
     public GameObject endDemoPanel;
+    public GameObject gameOverPanel;
+    public TMP_Text gameOverText;
 
     [Header("Тексты пропуска")]
     public TMP_Text passText;
@@ -35,8 +43,13 @@ public class GameManager : MonoBehaviour
     private int currentIndex = -1;
     private bool waitingForDecision = false;
     private bool pendingAllow = false;
+    private bool pendingPenalty = false;
+    private bool lastDecisionWasAllow = false;
+    private string lastViolationReason = "";
     private string currentDialogue = "";
     private VisitorData currentVisitor;
+    private VisitorData lastResolvedVisitor;
+    private Coroutine postExitCoroutine;
     [System.Serializable]
     public class CarVariant
     {
@@ -50,6 +63,7 @@ public class GameManager : MonoBehaviour
         if (passPanel) passPanel.SetActive(false);
         if (rulesPanel) rulesPanel.SetActive(false);
         if (endDemoPanel) endDemoPanel.SetActive(false);
+        if (gameOverPanel) gameOverPanel.SetActive(false);
         ClearDialogue();
 
         car.onArrived += HandleCarArrived;
@@ -88,15 +102,7 @@ public class GameManager : MonoBehaviour
         {
             waitingForDecision = false;
             CloseAllPanels();
-            ShowDialogue(currentVisitor.dialogueLine, phoneCallDuration);
-
-            if (phoneAudioSource != null && currentVisitor.phoneCallClip != null)
-                phoneAudioSource.PlayOneShot(currentVisitor.phoneCallClip);
-
-            float waitTime = (currentVisitor.phoneCallClip != null)
-                ? Mathf.Max(phoneCallDuration, currentVisitor.phoneCallClip.length + 1f)
-                : phoneCallDuration;
-
+            float waitTime = PlayPhoneCall(currentVisitor.dialogueLine, currentVisitor.phoneCallClip, phoneCallDuration);
             Invoke(nameof(SpawnNextVisitor), waitTime);
             return;
         }
@@ -146,7 +152,60 @@ public class GameManager : MonoBehaviour
     void HandleCarExited()
     {
         barrier.SetOpen(false);
-        Invoke(nameof(SpawnNextVisitor), delayBetweenCars);
+        if (postExitCoroutine != null)
+            StopCoroutine(postExitCoroutine);
+        postExitCoroutine = StartCoroutine(PostExitRoutine());
+    }
+
+    IEnumerator PostExitRoutine()
+    {
+        if (pendingPenalty)
+        {
+            pendingPenalty = false;
+
+            if (wrongDecisions >= maxWrongDecisions)
+            {
+                yield return new WaitForSeconds(penaltyCallDelay);
+                ShowFiredEnding();
+                yield break;
+            }
+
+            yield return new WaitForSeconds(penaltyCallDelay);
+            string penaltyText = $"КПП-04, штаб. Зафиксировано нарушение: {lastViolationReason} Выговор {wrongDecisions}/{maxWrongDecisions}.";
+            float penaltyWait = PlayPhoneCall(penaltyText, penaltyPhoneClip, penaltyCallDuration);
+            yield return new WaitForSeconds(penaltyWait);
+        }
+
+        if (lastResolvedVisitor != null && lastResolvedVisitor.hasPostDecisionCall)
+        {
+            string line = lastDecisionWasAllow ? lastResolvedVisitor.allowCallLine : lastResolvedVisitor.denyCallLine;
+            AudioClip clip = lastDecisionWasAllow ? lastResolvedVisitor.allowCallClip : lastResolvedVisitor.denyCallClip;
+            if (!string.IsNullOrEmpty(line) || clip != null)
+            {
+                yield return new WaitForSeconds(postDecisionCallDelay);
+                float callWait = PlayPhoneCall(line, clip, lastResolvedVisitor.postDecisionCallDuration);
+                yield return new WaitForSeconds(callWait);
+            }
+        }
+
+        lastResolvedVisitor = null;
+        postExitCoroutine = null;
+        yield return new WaitForSeconds(delayBetweenCars);
+        SpawnNextVisitor();
+    }
+
+    float PlayPhoneCall(string line, AudioClip clip, float defaultDuration)
+    {
+        float waitTime = clip != null
+            ? Mathf.Max(defaultDuration, clip.length + 1f)
+            : defaultDuration;
+
+        ShowDialogue(line, waitTime);
+
+        if (phoneAudioSource != null && clip != null)
+            phoneAudioSource.PlayOneShot(clip);
+
+        return waitTime;
     }
 
     public void ShowDialogue(string text)
@@ -244,15 +303,63 @@ public class GameManager : MonoBehaviour
     {
         if (currentVisitor == null) return;
 
+        lastResolvedVisitor = currentVisitor;
+        lastDecisionWasAllow = playerAllowed;
+
         if (playerAllowed == currentVisitor.shouldAllow)
+        {
             correctDecisions++;
+            pendingPenalty = false;
+        }
         else
+        {
             wrongDecisions++;
+            pendingPenalty = true;
+            lastViolationReason = string.IsNullOrEmpty(currentVisitor.violationReason)
+                ? "Неверное решение на КПП."
+                : currentVisitor.violationReason;
+        }
+    }
+
+    void ShowFiredEnding()
+    {
+        CancelInvoke(nameof(SpawnNextVisitor));
+        if (postExitCoroutine != null)
+        {
+            StopCoroutine(postExitCoroutine);
+            postExitCoroutine = null;
+        }
+
+        CloseAllPanels();
+
+        string message = $"ВЫ ОТСТРАНЕНЫ ЗА ХАЛАТНОСТЬ\nОшибок: {wrongDecisions}/{maxWrongDecisions}\nПоследнее нарушение: {lastViolationReason}";
+
+        if (gameOverText != null)
+            gameOverText.text = message;
+
+        if (gameOverPanel != null)
+        {
+            ClearDialogue();
+            gameOverPanel.SetActive(true);
+        }
+        else
+        {
+            ShowDialogue(message, 0f);
+            if (endDemoPanel) endDemoPanel.SetActive(true);
+        }
+
+        cameraLook.SetCursorLocked(false);
     }
 
     void ShowEndDemo()
     {
         CancelInvoke(nameof(SpawnNextVisitor));
+        if (postExitCoroutine != null)
+        {
+            StopCoroutine(postExitCoroutine);
+            postExitCoroutine = null;
+        }
+
         ClearDialogue();
         CloseAllPanels();
         if (endDemoPanel) endDemoPanel.SetActive(true);

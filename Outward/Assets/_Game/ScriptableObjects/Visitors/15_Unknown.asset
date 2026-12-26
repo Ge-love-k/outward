@@ -33,4 +33,10 @@ MonoBehaviour:
   carModelIndex: 1
   carColor: {r: 0.101960786, g: 0.101960786, b: 0.11372549, a: 1}
   driverModelIndex: 12
-  fromOppositeSide: 1
+  fromOppositeSide: 0
+  hasPostDecisionCall: 0
+  allowCallLine: 
+  denyCallLine: 
+  allowCallClip: {fileID: 0}
+  denyCallClip: {fileID: 0}
+  postDecisionCallDuration: 8

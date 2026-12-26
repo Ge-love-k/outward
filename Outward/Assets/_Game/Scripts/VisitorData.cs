@@ -32,6 +32,15 @@ public class VisitorData : ScriptableObject
     public int driverModelIndex = 0;
     public bool fromOppositeSide = false;
 
+    public bool hasPostDecisionCall = false;
+    [TextArea(2, 4)]
+    public string allowCallLine;
+    [TextArea(2, 4)]
+    public string denyCallLine;
+    public AudioClip allowCallClip;
+    public AudioClip denyCallClip;
+    public float postDecisionCallDuration = 8f;
+
     public string FormatPassText(int valueColumnPercent = 45)
     {
         const string labelColor = "#52473A"; 
