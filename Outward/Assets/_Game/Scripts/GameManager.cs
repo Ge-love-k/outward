@@ -64,6 +64,7 @@ public class GameManager : MonoBehaviour
     private Coroutine postExitCoroutine;
     private Coroutine typewriterCoroutine;
     private Coroutine finalEndingCoroutine;
+    private Coroutine delayedDialogueCoroutine;
     [System.Serializable]
     public class CarVariant
     {
@@ -135,8 +136,14 @@ public class GameManager : MonoBehaviour
         if (driver != null)
         {
             if (currentVisitor != null)
+            {
                 driver.SetModel(currentVisitor.driverModelIndex);
-            driver.StartApproach(currentVisitor != null && currentVisitor.fromOppositeSide);
+                driver.StartApproach(currentVisitor.fromOppositeSide, currentVisitor.approachSpeedOverride, currentVisitor.runOnApproach);
+            }
+            else
+            {
+                driver.StartApproach(false, 0f, false);
+            }
         }
         else
         {
@@ -146,10 +153,37 @@ public class GameManager : MonoBehaviour
 
     void HandleDriverArrived()
     {
-        waitingForDecision = true;
-        if (currentVisitor != null && currentVisitor.arrivalStingClip != null)
+        if (delayedDialogueCoroutine != null)
+        {
+            StopCoroutine(delayedDialogueCoroutine);
+            delayedDialogueCoroutine = null;
+        }
+
+        bool hasSting = currentVisitor != null && currentVisitor.arrivalStingClip != null;
+        if (hasSting)
             PlaySfx(currentVisitor.arrivalStingClip, currentVisitor.arrivalStingVolume);
 
+        float delay = currentVisitor != null ? currentVisitor.dialogueDelayAfterSting : 0f;
+        if (hasSting && delay > 0f)
+        {
+            waitingForDecision = false;
+            delayedDialogueCoroutine = StartCoroutine(DelayedArrivalDialogueRoutine(delay));
+            return;
+        }
+
+        StartVisitorDialogue();
+    }
+
+    IEnumerator DelayedArrivalDialogueRoutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        delayedDialogueCoroutine = null;
+        StartVisitorDialogue();
+    }
+
+    void StartVisitorDialogue()
+    {
+        waitingForDecision = true;
         bool hasFullVoice = currentVisitor != null && currentVisitor.voiceClip != null;
         ShowDialogue(currentDialogue, dialogueDuration, !hasFullVoice, currentVisitor);
 
@@ -508,6 +542,11 @@ public class GameManager : MonoBehaviour
             StopCoroutine(postExitCoroutine);
             postExitCoroutine = null;
         }
+        if (delayedDialogueCoroutine != null)
+        {
+            StopCoroutine(delayedDialogueCoroutine);
+            delayedDialogueCoroutine = null;
+        }
         if (finalEndingCoroutine != null)
         {
             StopCoroutine(finalEndingCoroutine);
@@ -542,6 +581,11 @@ public class GameManager : MonoBehaviour
         {
             StopCoroutine(postExitCoroutine);
             postExitCoroutine = null;
+        }
+        if (delayedDialogueCoroutine != null)
+        {
+            StopCoroutine(delayedDialogueCoroutine);
+            delayedDialogueCoroutine = null;
         }
         if (finalEndingCoroutine != null)
         {

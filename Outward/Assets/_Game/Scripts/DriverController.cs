@@ -9,6 +9,7 @@ public class DriverController : MonoBehaviour
     public Transform windowPoint;
     public Transform lookTarget;
     public float moveSpeed = 2.2f;
+    public float runAnimSpeedMultiplier = 1.9f;
     public float stopDistance = 0.25f;
     public float turnSpeed = 8f;
     public float facingYawOffset = 0f;
@@ -87,6 +88,7 @@ public class DriverController : MonoBehaviour
                 {
                     animator = variant.animator;
                     animator.applyRootMotion = false;
+                    animator.speed = 1f;
                 }
             }
         }
@@ -94,19 +96,26 @@ public class DriverController : MonoBehaviour
 
     public void StartApproach()
     {
-        StartApproach(false);
+        StartApproach(false, 0f, false);
     }
 
     public void StartApproach(bool fromOppositeSide)
+    {
+        StartApproach(fromOppositeSide, 0f, false);
+    }
+
+    public void StartApproach(bool fromOppositeSide, float speedOverride, bool run)
     {
         activeSpawnPoint = (fromOppositeSide && oppositeSpawnPoint != null) ? oppositeSpawnPoint : spawnPoint;
         if (activeSpawnPoint == null || windowPoint == null) return;
 
         gameObject.SetActive(true);
 
+        float targetSpeed = speedOverride > 0f ? speedOverride : moveSpeed;
+
         if (agent != null)
         {
-            agent.speed = moveSpeed;
+            agent.speed = targetSpeed;
             agent.stoppingDistance = stopDistance;
             agent.updateRotation = true;
             agent.Warp(activeSpawnPoint.position);
@@ -119,7 +128,22 @@ public class DriverController : MonoBehaviour
         }
 
         if (animator != null)
-            animator.SetBool("isWalking", true);
+        {
+            bool hasRunParam = HasBoolParameter(animator, "isRunning");
+            if (run && hasRunParam)
+            {
+                animator.speed = 1f;
+                animator.SetBool("isWalking", true);
+                animator.SetBool("isRunning", true);
+            }
+            else
+            {
+                animator.speed = run ? runAnimSpeedMultiplier : 1f;
+                animator.SetBool("isWalking", true);
+                if (hasRunParam)
+                    animator.SetBool("isRunning", false);
+            }
+        }
 
         state = State.Approaching;
     }
@@ -131,13 +155,19 @@ public class DriverController : MonoBehaviour
 
         if (agent != null)
         {
+            agent.speed = moveSpeed;
             agent.updateRotation = true;
             agent.isStopped = false;
             agent.SetDestination(target.position);
         }
 
         if (animator != null)
+        {
+            animator.speed = 1f;
             animator.SetBool("isWalking", true);
+            if (HasBoolParameter(animator, "isRunning"))
+                animator.SetBool("isRunning", false);
+        }
 
         state = State.Returning;
     }
@@ -163,7 +193,12 @@ public class DriverController : MonoBehaviour
             agent.ResetPath();
 
             if (animator != null)
+            {
+                animator.speed = 1f;
                 animator.SetBool("isWalking", false);
+                if (HasBoolParameter(animator, "isRunning"))
+                    animator.SetBool("isRunning", false);
+            }
 
             if (state == State.Approaching)
             {
@@ -177,6 +212,21 @@ public class DriverController : MonoBehaviour
                 onReturnedToCar?.Invoke();
             }
         }
+    }
+
+    private bool HasBoolParameter(Animator targetAnimator, string paramName)
+    {
+        if (targetAnimator == null || targetAnimator.runtimeAnimatorController == null)
+            return false;
+
+        AnimatorControllerParameter[] parameters = targetAnimator.parameters;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].type == AnimatorControllerParameterType.Bool && parameters[i].name == paramName)
+                return true;
+        }
+
+        return false;
     }
 
     private void SmoothLookAtBooth()

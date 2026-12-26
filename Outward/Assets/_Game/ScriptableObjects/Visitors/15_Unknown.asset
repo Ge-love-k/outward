@@ -42,3 +42,6 @@ MonoBehaviour:
   denyCallClip: {fileID: 0}
   postDecisionCallDuration: 8
   voiceBlipPitch: 0.62
+  dialogueDelayAfterSting: 0.9
+  runOnApproach: 1
+  approachSpeedOverride: 5.5

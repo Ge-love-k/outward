@@ -25,6 +25,9 @@ public class VisitorData : ScriptableObject
     public float voiceBlipPitch = 1f;
     public AudioClip arrivalStingClip;
     public float arrivalStingVolume = 1f;
+    public float dialogueDelayAfterSting = 0f;
+    public bool runOnApproach = false;
+    public float approachSpeedOverride = 0f;
 
     public bool shouldAllow;
     [TextArea(1, 2)]
