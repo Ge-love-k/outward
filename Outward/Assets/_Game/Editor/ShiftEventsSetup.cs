@@ -42,7 +42,7 @@ public static class ShiftEventsSetup
             Debug.LogWarning("[ShiftEventsSetup] Не найден " + KovalevPath);
         }
 
-        GameManager gm = Object.FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
+        GameManager gm = Object.FindAnyObjectByType<GameManager>(FindObjectsInactive.Include);
         if (gm != null)
         {
             Undo.RecordObject(gm, "Insert Intro Call");

@@ -44,7 +44,7 @@ public static class DriverVariantsSetup
     [MenuItem("Outbound/Setup Driver Variants")]
     public static void Setup()
     {
-        DriverController driver = Object.FindFirstObjectByType<DriverController>(FindObjectsInactive.Include);
+        DriverController driver = Object.FindAnyObjectByType<DriverController>(FindObjectsInactive.Include);
         if (driver == null)
         {
             Debug.LogError("[DriverVariantsSetup] DriverController не найден в открытой сцене!");
