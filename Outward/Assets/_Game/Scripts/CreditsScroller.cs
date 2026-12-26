@@ -24,6 +24,7 @@ public class CreditsScroller : MonoBehaviour
     private bool hasInitialPosition;
     private bool showingEasterEgg;
     private float easterEggTimer;
+    private System.Action onClosedCallback;
 
     void Awake()
     {
@@ -125,6 +126,13 @@ public class CreditsScroller : MonoBehaviour
 
     public void Open()
     {
+        onClosedCallback = null;
+        gameObject.SetActive(true);
+    }
+
+    public void Open(System.Action closedCallback)
+    {
+        onClosedCallback = closedCallback;
         gameObject.SetActive(true);
     }
 
@@ -136,7 +144,11 @@ public class CreditsScroller : MonoBehaviour
         if (easterEggRig != null)
             easterEggRig.SetActive(false);
 
+        System.Action callback = onClosedCallback;
+        onClosedCallback = null;
+
         gameObject.SetActive(false);
         onClosed?.Invoke();
+        callback?.Invoke();
     }
 }

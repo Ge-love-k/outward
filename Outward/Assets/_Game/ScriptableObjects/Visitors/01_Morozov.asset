@@ -23,8 +23,16 @@ MonoBehaviour:
   specialPermitLabel: 
   arrivalTime: 19:30
   dialogueLine: "\u0417\u0434\u043E\u0440\u043E\u0432\u043E. \u0414\u0435\u0440\u0436\u0438, \u0434\u043E\u0441\u043A\u0438 \u043D\u0430 \u0432\u0442\u043E\u0440\u0443\u044E \u0432\u0435\u0437\u0443. \u041D\u0443 \u0438 \u0434\u0443\u0431\u0430\u043A \u0441\u0435\u0433\u043E\u0434\u043D\u044F."
+  allowReaction: 
   denyReaction: "\u042D, \u0442\u044B \u0447\u0435\u0433\u043E? \u0422\u0430\u043C \u0432\u0441\u0451 \u0440\u043E\u0432\u043D\u043E \u0432\u0440\u043E\u0434\u0435, \u043F\u0440\u043E\u0432\u0435\u0440\u044C \u0435\u0449\u0451 \u0440\u0430\u0437."
   voiceClip: {fileID: 0}
+  voiceBlipClip: {fileID: 0}
+  voiceBlipPitch: 0.88
+  arrivalStingClip: {fileID: 0}
+  arrivalStingVolume: 1
+  dialogueDelayAfterSting: 0
+  runOnApproach: 0
+  approachSpeedOverride: 0
   shouldAllow: 1
   violationReason: 
   isPhoneCall: 0
@@ -33,4 +41,10 @@ MonoBehaviour:
   carModelIndex: 1
   carColor: {r: 0.6509804, g: 0.6392157, b: 0.60784316, a: 1}
   driverModelIndex: 0
-  voiceBlipPitch: 0.88
+  fromOppositeSide: 0
+  hasPostDecisionCall: 0
+  allowCallLine: 
+  denyCallLine: 
+  allowCallClip: {fileID: 0}
+  denyCallClip: {fileID: 0}
+  postDecisionCallDuration: 8

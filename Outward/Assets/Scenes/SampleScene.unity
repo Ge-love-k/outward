@@ -3552,7 +3552,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &466837379
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8364,8 +8364,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 18764b40b3ce05e4cb697e4946fe3896, type: 2}
   - {fileID: 11400000, guid: 24b3de7fdf3c0024c9c09e36977f642d, type: 2}
   - {fileID: 11400000, guid: 961c14f0b6d77134aaa78aabe8ddf13b, type: 2}
-  delayBetweenCars: 2
-  phoneCallDuration: 6
+  delayBetweenCars: 30
+  phoneCallDuration: 9
   startAutomatically: 1
   correctDecisions: 0
   wrongDecisions: 0
@@ -8383,7 +8383,7 @@ MonoBehaviour:
   endDemoDurationBeforeCredits: 2.5
   passText: {fileID: 2071234687}
   dialogueText: {fileID: 1044431215}
-  dialogueDuration: 4
+  dialogueDuration: 5
 --- !u!4 &1339706744
 Transform:
   m_ObjectHideFlags: 0
@@ -8742,7 +8742,7 @@ Transform:
   m_GameObject: {fileID: 1473508240}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -735.6242, y: -0.43, z: 1015.9915}
+  m_LocalPosition: {x: -736.44, y: -0.43, z: 1015.9915}
   m_LocalScale: {x: 4.8791223, y: 1, z: 97.35125}
   m_ConstrainProportionsScale: 0
   m_Children: []

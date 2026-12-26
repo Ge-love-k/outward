@@ -661,7 +661,7 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSeconds(endDemoDurationBeforeCredits);
         if (endDemoPanel) endDemoPanel.SetActive(false);
         endDemoCreditsCoroutine = null;
-        creditsScroller.Open();
+        creditsScroller.Open(RestartShift);
     }
     public void ApplyRandomCarAppearance()
     {
