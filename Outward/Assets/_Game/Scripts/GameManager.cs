@@ -48,6 +48,8 @@ public class GameManager : MonoBehaviour
     public GameObject endDemoPanel;
     public GameObject gameOverPanel;
     public TMP_Text gameOverText;
+    public CreditsScroller creditsScroller;
+    public float endDemoDurationBeforeCredits = 2.5f;
 
     [Header("Тексты пропуска")]
     public TMP_Text passText;
@@ -68,6 +70,7 @@ public class GameManager : MonoBehaviour
     private Coroutine typewriterCoroutine;
     private Coroutine finalEndingCoroutine;
     private Coroutine delayedDialogueCoroutine;
+    private Coroutine endDemoCreditsCoroutine;
     [System.Serializable]
     public class CarVariant
     {
@@ -593,6 +596,11 @@ public class GameManager : MonoBehaviour
             StopCoroutine(finalEndingCoroutine);
             finalEndingCoroutine = null;
         }
+        if (endDemoCreditsCoroutine != null)
+        {
+            StopCoroutine(endDemoCreditsCoroutine);
+            endDemoCreditsCoroutine = null;
+        }
 
         CloseAllPanels();
 
@@ -633,11 +641,27 @@ public class GameManager : MonoBehaviour
             StopCoroutine(finalEndingCoroutine);
             finalEndingCoroutine = null;
         }
+        if (endDemoCreditsCoroutine != null)
+        {
+            StopCoroutine(endDemoCreditsCoroutine);
+            endDemoCreditsCoroutine = null;
+        }
 
         ClearDialogue();
         CloseAllPanels();
         if (endDemoPanel) endDemoPanel.SetActive(true);
         cameraLook.SetCursorLocked(false);
+
+        if (creditsScroller != null)
+            endDemoCreditsCoroutine = StartCoroutine(EndDemoCreditsRoutine());
+    }
+
+    IEnumerator EndDemoCreditsRoutine()
+    {
+        yield return new WaitForSeconds(endDemoDurationBeforeCredits);
+        if (endDemoPanel) endDemoPanel.SetActive(false);
+        endDemoCreditsCoroutine = null;
+        creditsScroller.Open();
     }
     public void ApplyRandomCarAppearance()
     {

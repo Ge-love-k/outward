@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class CreditsScroller : MonoBehaviour
 {
@@ -10,8 +11,18 @@ public class CreditsScroller : MonoBehaviour
     public bool closeOnFinish = true;
     public bool allowEscapeClose = true;
 
+    public GameObject easterEggObject;
+    public Transform easterEggSpinTransform;
+    public Vector3 easterEggSpinSpeed = new Vector3(0f, 90f, 0f);
+    public float easterEggDuration = 0f;
+    public bool hideContentDuringEasterEgg = true;
+
+    public UnityEvent onClosed;
+
     private Vector2 initialAnchoredPosition;
     private bool hasInitialPosition;
+    private bool showingEasterEgg;
+    private float easterEggTimer;
 
     void Awake()
     {
@@ -24,6 +35,12 @@ public class CreditsScroller : MonoBehaviour
 
     void OnEnable()
     {
+        showingEasterEgg = false;
+        easterEggTimer = 0f;
+
+        if (easterEggObject != null)
+            easterEggObject.SetActive(false);
+
         if (content == null) return;
 
         if (!hasInitialPosition)
@@ -32,7 +49,14 @@ public class CreditsScroller : MonoBehaviour
             hasInitialPosition = true;
         }
 
+        content.gameObject.SetActive(true);
         content.anchoredPosition = new Vector2(initialAnchoredPosition.x, startOffsetY);
+    }
+
+    void OnDisable()
+    {
+        if (easterEggObject != null)
+            easterEggObject.SetActive(false);
     }
 
     void Update()
@@ -40,6 +64,25 @@ public class CreditsScroller : MonoBehaviour
         if (allowEscapeClose && Input.GetKeyDown(KeyCode.Escape))
         {
             Close();
+            return;
+        }
+
+        if (showingEasterEgg)
+        {
+            Transform spinTarget = easterEggSpinTransform != null
+                ? easterEggSpinTransform
+                : (easterEggObject != null ? easterEggObject.transform : null);
+
+            if (spinTarget != null)
+                spinTarget.Rotate(easterEggSpinSpeed * Time.unscaledDeltaTime, Space.Self);
+
+            if (easterEggDuration > 0f)
+            {
+                easterEggTimer += Time.unscaledDeltaTime;
+                if (easterEggTimer >= easterEggDuration)
+                    Close();
+            }
+
             return;
         }
 
@@ -51,7 +94,15 @@ public class CreditsScroller : MonoBehaviour
 
         if (pos.y >= endOffsetY)
         {
-            if (loop)
+            if (easterEggObject != null)
+            {
+                showingEasterEgg = true;
+                easterEggTimer = 0f;
+                if (hideContentDuringEasterEgg)
+                    content.gameObject.SetActive(false);
+                easterEggObject.SetActive(true);
+            }
+            else if (loop)
             {
                 pos.y = startOffsetY;
                 content.anchoredPosition = pos;
@@ -70,6 +121,10 @@ public class CreditsScroller : MonoBehaviour
 
     public void Close()
     {
+        if (easterEggObject != null)
+            easterEggObject.SetActive(false);
+
         gameObject.SetActive(false);
+        onClosed?.Invoke();
     }
 }
