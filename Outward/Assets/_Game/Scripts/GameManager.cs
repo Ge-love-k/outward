@@ -24,6 +24,7 @@ public class GameManager : MonoBehaviour
     public AudioClip paperOpenClip;
     public AudioClip paperCloseClip;
     public float paperVolume = 0.8f;
+    public float finalReactionHoldSeconds = 2.5f;
 
     [Header("Посетители")]
     public VisitorData[] visitors;
@@ -62,6 +63,7 @@ public class GameManager : MonoBehaviour
     private VisitorData lastResolvedVisitor;
     private Coroutine postExitCoroutine;
     private Coroutine typewriterCoroutine;
+    private Coroutine finalEndingCoroutine;
     [System.Serializable]
     public class CarVariant
     {
@@ -145,6 +147,9 @@ public class GameManager : MonoBehaviour
     void HandleDriverArrived()
     {
         waitingForDecision = true;
+        if (currentVisitor != null && currentVisitor.arrivalStingClip != null)
+            PlaySfx(currentVisitor.arrivalStingClip, currentVisitor.arrivalStingVolume);
+
         bool hasFullVoice = currentVisitor != null && currentVisitor.voiceClip != null;
         ShowDialogue(currentDialogue, dialogueDuration, !hasFullVoice, currentVisitor);
 
@@ -391,15 +396,25 @@ public class GameManager : MonoBehaviour
 
         if (currentVisitor.isFinalVisitor)
         {
-            ShowEndDemo();
+            CloseAllPanels();
+            StartFinalReaction(currentVisitor.allowReaction, currentVisitor);
             return;
         }
 
         RegisterDecision(true);
         pendingAllow = true;
-        ClearDialogue();
         CloseAllPanels();
         barrier.SetOpen(true);
+
+        if (!string.IsNullOrEmpty(currentVisitor.allowReaction))
+        {
+            bool hasFullVoice = currentVisitor.voiceClip != null;
+            ShowDialogue(currentVisitor.allowReaction, dialogueDuration, !hasFullVoice, currentVisitor);
+        }
+        else
+        {
+            ClearDialogue();
+        }
 
         if (driver != null)
             driver.StartReturn();
@@ -414,7 +429,8 @@ public class GameManager : MonoBehaviour
 
         if (currentVisitor.isFinalVisitor)
         {
-            ShowEndDemo();
+            CloseAllPanels();
+            StartFinalReaction(currentVisitor.denyReaction, currentVisitor);
             return;
         }
 
@@ -436,6 +452,30 @@ public class GameManager : MonoBehaviour
             driver.StartReturn();
         else
             HandleDriverReturned();
+    }
+
+    void StartFinalReaction(string reaction, VisitorData speaker)
+    {
+        if (finalEndingCoroutine != null)
+            StopCoroutine(finalEndingCoroutine);
+        finalEndingCoroutine = StartCoroutine(FinalReactionRoutine(reaction, speaker));
+    }
+
+    IEnumerator FinalReactionRoutine(string reaction, VisitorData speaker)
+    {
+        if (!string.IsNullOrEmpty(reaction))
+        {
+            bool hasFullVoice = speaker != null && speaker.voiceClip != null;
+            ShowDialogue(reaction, 0f, !hasFullVoice, speaker);
+
+            while (typewriterCoroutine != null)
+                yield return null;
+
+            yield return new WaitForSeconds(finalReactionHoldSeconds);
+        }
+
+        finalEndingCoroutine = null;
+        ShowEndDemo();
     }
 
     void RegisterDecision(bool playerAllowed)
@@ -468,6 +508,11 @@ public class GameManager : MonoBehaviour
             StopCoroutine(postExitCoroutine);
             postExitCoroutine = null;
         }
+        if (finalEndingCoroutine != null)
+        {
+            StopCoroutine(finalEndingCoroutine);
+            finalEndingCoroutine = null;
+        }
 
         CloseAllPanels();
 
@@ -497,6 +542,11 @@ public class GameManager : MonoBehaviour
         {
             StopCoroutine(postExitCoroutine);
             postExitCoroutine = null;
+        }
+        if (finalEndingCoroutine != null)
+        {
+            StopCoroutine(finalEndingCoroutine);
+            finalEndingCoroutine = null;
         }
 
         ClearDialogue();

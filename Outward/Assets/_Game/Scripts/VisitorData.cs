@@ -17,10 +17,14 @@ public class VisitorData : ScriptableObject
     [TextArea(2, 4)]
     public string dialogueLine;
     [TextArea(1, 3)]
+    public string allowReaction;
+    [TextArea(1, 3)]
     public string denyReaction;
     public AudioClip voiceClip;
     public AudioClip voiceBlipClip;
     public float voiceBlipPitch = 1f;
+    public AudioClip arrivalStingClip;
+    public float arrivalStingVolume = 1f;
 
     public bool shouldAllow;
     [TextArea(1, 2)]
