@@ -40,6 +40,7 @@ public class VisitorData : ScriptableObject
     public Color carColor = Color.white;
     public int driverModelIndex = 0;
     public bool fromOppositeSide = false;
+    public bool headlightsOn = true;
 
     public bool hasPostDecisionCall = false;
     [TextArea(2, 4)]

@@ -231,6 +231,7 @@ public class MainMenuController : MonoBehaviour
         if (gameManager != null)
             gameManager.ApplyRandomCarAppearance();
 
+        car.SetHeadlights(true);
         car.StartArrival(false);
     }
 

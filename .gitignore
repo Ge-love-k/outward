@@ -14,6 +14,8 @@
 [Oo]utward/.utmp/
 
 # Generic Unity caches anywhere
+[Bb]uild/
+[Bb]uilds/
 **/[Ll]ibrary/
 **/[Tt]emp/
 **/[Oo]bj/

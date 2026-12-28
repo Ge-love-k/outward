@@ -16,6 +16,7 @@ public class CarController : MonoBehaviour
     public AudioClip engineStartClip;
     public float startDelay = 1.5f;
     public bool turnOffOnStop = true;
+    public GameObject headlightsObject;
 
     public Action onArrived;
     public Action onExited;
@@ -34,6 +35,12 @@ public class CarController : MonoBehaviour
     {
         baseRotation = transform.rotation;
         hasBaseRotation = true;
+    }
+
+    public void SetHeadlights(bool on)
+    {
+        if (headlightsObject != null)
+            headlightsObject.SetActive(on);
     }
 
     public void StartArrival()

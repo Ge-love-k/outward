@@ -23,10 +23,29 @@ MonoBehaviour:
   specialPermitLabel: 
   arrivalTime: 23:45
   dialogueLine: "\u041F\u043E\u0433\u043E\u0434\u0438\u2026 \u0442\u044B \u0442\u0430\u043C \u0435\u0449\u0451? \u041A\u0442\u043E-\u0442\u043E \u043A \u0442\u0435\u0431\u0435 \u0435\u0434\u0435\u0442, \u0431\u0435\u0437 \u0444\u0430\u0440 \u0432\u043E\u043E\u0431\u0449\u0435, \u044F \u043F\u043E \u0434\u0430\u0442\u0447\u0438\u043A\u0443 \u0432\u0438\u0436\u0443. \u041F\u043E\u0441\u0438\u0434\u0438 \u0432\u043D\u0443\u0442\u0440\u0438 \u043F\u043E\u043A\u0430, \u0449\u0430\u0441 \u0441\u0430\u043C\u2026"
+  allowReaction: 
   denyReaction: 
   voiceClip: {fileID: 0}
+  voiceBlipClip: {fileID: 0}
+  voiceBlipPitch: 1
+  arrivalStingClip: {fileID: 0}
+  arrivalStingVolume: 1
+  dialogueDelayAfterSting: 0
+  runOnApproach: 0
+  approachSpeedOverride: 0
   shouldAllow: 0
   violationReason: 
   isPhoneCall: 1
-  phoneCallClip: {fileID: 0}
+  phoneCallClip: {fileID: 8300000, guid: 87e78ae84feb0794d9c7bc7c02dd9891, type: 3}
   isFinalVisitor: 0
+  carModelIndex: 0
+  carColor: {r: 1, g: 1, b: 1, a: 1}
+  driverModelIndex: 0
+  fromOppositeSide: 0
+  headlightsOn: 1
+  hasPostDecisionCall: 0
+  allowCallLine: 
+  denyCallLine: 
+  allowCallClip: {fileID: 0}
+  denyCallClip: {fileID: 0}
+  postDecisionCallDuration: 8

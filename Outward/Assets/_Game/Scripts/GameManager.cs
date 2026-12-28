@@ -164,6 +164,7 @@ public class GameManager : MonoBehaviour
         currentDialogue = currentVisitor.dialogueLine;
         ClearDialogue();
         ApplyCarAppearance(currentVisitor);
+        car.SetHeadlights(currentVisitor.headlightsOn);
         car.StartArrival(currentVisitor.fromOppositeSide);
     }
 

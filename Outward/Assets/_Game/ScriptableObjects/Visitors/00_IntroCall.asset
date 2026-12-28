@@ -36,12 +36,13 @@ MonoBehaviour:
   shouldAllow: 0
   violationReason: 
   isPhoneCall: 1
-  phoneCallClip: {fileID: 0}
+  phoneCallClip: {fileID: 8300000, guid: 07837ba4f40e82546aeabe272c6b96d1, type: 3}
   isFinalVisitor: 0
   carModelIndex: 0
   carColor: {r: 1, g: 1, b: 1, a: 1}
   driverModelIndex: 0
   fromOppositeSide: 0
+  headlightsOn: 1
   hasPostDecisionCall: 0
   allowCallLine: 
   denyCallLine: 
