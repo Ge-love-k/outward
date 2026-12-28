@@ -47,6 +47,7 @@ public class GameManager : MonoBehaviour
     public GameObject rulesPanel;
     public GameObject endDemoPanel;
     public GameObject gameOverPanel;
+    public GameObject pausePanel;
     public TMP_Text gameOverText;
     public CreditsScroller creditsScroller;
     public float endDemoDurationBeforeCredits = 2.5f;
@@ -58,6 +59,8 @@ public class GameManager : MonoBehaviour
 
     private int currentIndex = -1;
     private bool shiftStarted = false;
+    private bool shiftEnded = false;
+    private bool isPaused = false;
     private bool waitingForDecision = false;
     private bool pendingAllow = false;
     private bool pendingPenalty = false;
@@ -81,10 +84,16 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        isPaused = false;
+        shiftEnded = false;
+
         if (passPanel) passPanel.SetActive(false);
         if (rulesPanel) rulesPanel.SetActive(false);
         if (endDemoPanel) endDemoPanel.SetActive(false);
         if (gameOverPanel) gameOverPanel.SetActive(false);
+        if (pausePanel) pausePanel.SetActive(false);
         ClearDialogue();
 
         car.onArrived += HandleCarArrived;
@@ -104,12 +113,17 @@ public class GameManager : MonoBehaviour
     {
         if (shiftStarted) return;
         shiftStarted = true;
+        shiftEnded = false;
+        isPaused = false;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
         currentIndex = -1;
         correctDecisions = 0;
         wrongDecisions = 0;
         pendingPenalty = false;
         waitingForDecision = false;
         lastResolvedVisitor = null;
+        if (pausePanel) pausePanel.SetActive(false);
         ClearDialogue();
         CloseAllPanels();
         Invoke(nameof(SpawnNextVisitor), 1.5f);
@@ -117,11 +131,17 @@ public class GameManager : MonoBehaviour
 
     public void RestartShift()
     {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        isPaused = false;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void QuitGame()
     {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        isPaused = false;
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -129,13 +149,90 @@ public class GameManager : MonoBehaviour
 #endif
     }
 
+    void OnDestroy()
+    {
+        if (isPaused)
+        {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+    }
+
+    public void TogglePause()
+    {
+        if (isPaused)
+            ResumeGame();
+        else
+            PauseGame();
+    }
+
+    public void PauseGame()
+    {
+        if (!shiftStarted || shiftEnded || isPaused || pausePanel == null) return;
+        if (creditsScroller != null && creditsScroller.gameObject.activeInHierarchy) return;
+
+        isPaused = true;
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+        pausePanel.SetActive(true);
+
+        if (cameraLook != null)
+        {
+            cameraLook.enabled = false;
+            cameraLook.SetCursorLocked(false);
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
+    public void ResumeGame()
+    {
+        if (!isPaused) return;
+
+        isPaused = false;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+
+        if (cameraLook != null)
+        {
+            cameraLook.enabled = true;
+            cameraLook.SetCursorLocked(true);
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+    }
+
     void Update()
     {
+        if (isPaused)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                ResumeGame();
+            return;
+        }
+
+        bool anySubPanelOpen = (passPanel && passPanel.activeSelf) || (rulesPanel && rulesPanel.activeSelf);
+
         if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.Escape))
         {
-            if (passPanel && passPanel.activeSelf || rulesPanel && rulesPanel.activeSelf)
+            if (anySubPanelOpen)
+            {
                 CloseAllPanels();
+                return;
+            }
         }
+
+        if (Input.GetKeyDown(KeyCode.Escape) && shiftStarted && !shiftEnded)
+            PauseGame();
     }
 
     void SpawnNextVisitor()
@@ -581,6 +678,10 @@ public class GameManager : MonoBehaviour
 
     void ShowFiredEnding()
     {
+        shiftEnded = true;
+        isPaused = false;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
         CancelInvoke(nameof(SpawnNextVisitor));
         if (postExitCoroutine != null)
         {
@@ -626,6 +727,10 @@ public class GameManager : MonoBehaviour
 
     void ShowEndDemo()
     {
+        shiftEnded = true;
+        isPaused = false;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
         CancelInvoke(nameof(SpawnNextVisitor));
         if (postExitCoroutine != null)
         {
