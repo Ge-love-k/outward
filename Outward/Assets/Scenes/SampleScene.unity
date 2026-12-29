@@ -2890,10 +2890,10 @@ RectTransform:
   - {fileID: 501880723}
   m_Father: {fileID: 663636170}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 171.3, y: 6.6362915}
-  m_SizeDelta: {x: -411.2774, y: -124.73}
+  m_SizeDelta: {x: 228.7226, y: 355.27}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &404426087
 MonoBehaviour:
@@ -4943,7 +4943,7 @@ MonoBehaviour:
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 640, y: 480}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0.5
+  m_MatchWidthOrHeight: 1
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -7417,7 +7417,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: -68.18059}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -7445,11 +7445,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 663636170}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -0.0625, y: 69}
-  m_SizeDelta: {x: 639.88, y: 76.33081}
-  m_Pivot: {x: 1, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 18}
+  m_SizeDelta: {x: 620, y: 140}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!1001 &1072739079
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8817,10 +8817,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2045589696}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0013847, y: 0.000011444}
-  m_SizeDelta: {x: 639.87, y: 480.1}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1323400418
 MonoBehaviour:
@@ -9960,9 +9960,9 @@ RectTransform:
   - {fileID: 107112251}
   m_Father: {fileID: 663636170}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 324.7797, y: 3.963}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 452.8477, y: 347.5071}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1516152569
